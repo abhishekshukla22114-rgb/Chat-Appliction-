@@ -1,0 +1,37 @@
+
+import ApiError from '../../comman/utiles/APi-Error.js';
+import User from "../../module/auth/auth.module.js";
+import { verifyAccessToken } from "../../comman/utiles/jwt.js";
+
+
+export const authenticate = async (req, res, next) => {
+    let token ;
+    if (req.headers.authorization?.startsWith('Bearer ')) {
+        token = req.headers.authorization.split(' ')[1];    
+    }
+    if (!token) {
+        return next(ApiError.unauthorized("Token not provided"));   
+    }
+    const decoded = await verifyAccessToken(token);
+    const user = await User.findById(decoded.id)
+    if(!user){
+        return next(ApiError.unauthorized("User not found"));
+    }
+    req.user = {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone_number: user.phone_number,
+    }
+    next();
+}
+export const authorize = (roles) => {
+    return (req, res, next) => {
+        if (!roles.includes(req.user.role)) {
+            return next(ApiError.forbidden("Insufficient permissions"));
+        }
+        next();
+    };
+};
+
+export default { authenticate, authorize }
