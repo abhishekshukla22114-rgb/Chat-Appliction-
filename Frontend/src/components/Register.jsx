@@ -35,9 +35,7 @@ function Register() {
     }
     };
 
-    if (showLogin) {
-        return <Login onRegister={() => setShowLogin(false)} />;
-    }
+    
 
     return (
     <div className="auth-page">

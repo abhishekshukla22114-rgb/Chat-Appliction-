@@ -21,6 +21,6 @@ router.post('/logout',authenticate,controller.logout)
 
 router.get("/users", authenticate, controller.takeUser);
 
-router.post('/refresh',validate(RefreshDto), controller.refreshDto);    
+router.post('/refresh', controller.refreshDto);    
 
 export default router;

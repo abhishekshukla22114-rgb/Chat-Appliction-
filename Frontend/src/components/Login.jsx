@@ -1,9 +1,11 @@
 import { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
-function Login({ onRegister, onLoginSuccess }) {
+function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const navigate = useNavigate();
 
     const handlerChanges = async (e) => {
     e.preventDefault();
@@ -24,14 +26,13 @@ function Login({ onRegister, onLoginSuccess }) {
         localStorage.setItem("accessToken", token);
         localStorage.setItem("user", JSON.stringify(userDataa));
 
-        if (onLoginSuccess) {
-            onLoginSuccess(userDataa, token);
-        }
+
         }
 
         alert("Login Successful!!");
         setEmail("");
         setPassword("");
+        navigate("/chat");
     } catch (error) {
         console.error("Error:", error.response?.data || error.message);
         alert(error.response?.data?.message || "Login failed");
@@ -60,7 +61,7 @@ function Login({ onRegister, onLoginSuccess }) {
         </form>
 
         <p className="Login switch">
-        <button type="button" className="text-Sbtn" onClick={onRegister}>
+        <button type="button" className="text-Sbtn" onClick={()=>navigate("/register")}>
             Register
         </button>
         </p>
