@@ -3,7 +3,7 @@ class APi_error extends Error{
         super(message)
         this.statusCode = statusCode;
         this.isOperational = true;
-        Error.captureStackTrace(this, this.constructer)
+        Error.captureStackTrace(this, this.constructor)
     }
 
     static badRequest(message = "Bad Request"){

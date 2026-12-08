@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose'
+import mongoose, { Schema } from 'mongoose'
 
 const messageSchema = new mongoose.Schema({
     senderId:{
@@ -15,7 +15,7 @@ const messageSchema = new mongoose.Schema({
     },
     text:{
         type:String,
-        required:true,
+        require:true,
         trim: true,
     }
 }, {timestamps: true});

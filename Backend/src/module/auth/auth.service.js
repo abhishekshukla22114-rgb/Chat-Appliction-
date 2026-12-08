@@ -28,7 +28,7 @@ const register = async({name, email, password, phone_number})=>{
         email,
         password:hashPassword,
         phone_number,
-        verificationToken: hashToken
+        verificationToken: hashedToken
     })
     // TODO: Send an email to user with token : rawToken
     

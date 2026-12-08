@@ -1,11 +1,12 @@
 
 import ApiError from '../../comman/utiles/APi-Error.js';
-import User from "../../module/auth/auth.module.js";
+import User from "./auth.module.js";
 import { verifyAccessToken } from "../../comman/utiles/jwt.js";
 
 
 export const authenticate = async (req, res, next) => {
     let token ;
+    console.log("..........12")
     if (req.headers.authorization?.startsWith('Bearer ')) {
         token = req.headers.authorization.split(' ')[1];    
     }

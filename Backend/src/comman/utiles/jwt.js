@@ -13,7 +13,7 @@ const verifyAccessToken = (Acetoken)=>{
     try{
         const decoded = jwt.verify(Acetoken, process.env.jwt_access_secret)
         return decoded;
-    } catch (error) {
+    } catch (err) {
         throw new APi_error.unauthorized("Invalid access token");
     }
 }

@@ -1,18 +1,16 @@
-import "dotenv/config"
-import app from "./src/app.js";
+import "dotenv/config";
 import connectDB from "./src/comman/config/db.js";
-import {server} from "./socket.io.js";
+import { server } from "./socket.io.js";
 
-const  PORT = 4000 || process.env.PORT
+const PORT = process.env.PORT || 4000;
 
-const start = async()=>{
-    //db connection
+const start = async () => {
     await connectDB();
-    app.listen(PORT, ()=>{
-        console.log(`http://localhost:${PORT}`)
-    })
-}
+    server.listen(PORT, () => {
+        console.log(`Server & Socket running at http://localhost:${PORT}`);
+    });
+};
 
-start().catch((err) =>{
-    console.error("Faild to connection",err)
-})
+start().catch((err) => {
+    console.error("Failed to connect:", err);
+});

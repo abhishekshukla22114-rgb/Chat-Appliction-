@@ -13,7 +13,7 @@ export const loginDto = async(req, res)=>{
         secure: true,
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
-    ApiResponse.create(res, "Login sucess", {User_data, accessToken, refreshToken})
+    ApiResponse.created(res, "Login sucess", {User_data, accessToken, refreshToken})
 }
 export const logout = async(req, res)=>{
     await authService.logout(req.user.id)

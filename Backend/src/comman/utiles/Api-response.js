@@ -6,7 +6,7 @@ class Api_Response{
             data
         })
     }
-    static create(res, message,data =null){
+    static created(res, message,data =null){
         return res.status(201).json({
             message,
             data,
