@@ -1,7 +1,8 @@
 import axios from "axios";
-import { io } from "socket.io-client"
+import {  io } from "socket.io-client"
 import { useEffect, useState , useRef} from "react";
 import { useNavigate } from "react-router-dom";
+import { connectSocket, getSocket, disconnectSocket } from "../socket/socket.js";
 
 export default function ChatPage() {
     const navigate = useNavigate();
@@ -16,47 +17,97 @@ export default function ChatPage() {
 
     const token = localStorage.getItem("accessToken");
     const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
-    useEffect(() => {
-    const userId = currentUser._id || currentUser.id; // 1. Naam 'userId' rakha
-    if (!userId) return;
+    // console.log("MY current user.....->", currentUser);
+    const userId = currentUser?.User_data?._id || currentUser?.User_data?.id;
 
-    const socket = io("http://localhost:4000", {
-    query: { userId }, 
-    withCredentials: true,
-    });
+    useEffect(()=>{
+        const fetchChatHistory = async ()=>{
+            if(!selectedUser || !token) return;
+            console.log(".........step 1")
+            try{
+                const res = await axios.get(`http://localhost:3000/messages/reload/${selectedUser._id}`,
+                    {
+                        headers:{
+                            Authorization:`Bearer ${token}`
+                        },
+                    }
+                );
+                const rawMessage = res.data.data || [];
 
-    socketRef.current = socket;
+                const formattedMessages = rawMessage.map((msg) =>({
+                    id: msg._id,
+                    text: msg.text,
+                    sender: msg.senderId == userId ? "me" : "them",
+                    timestamp: new Date(msg.createdAt).toLocaleTimeString([],{
+                        hour: "2-digit",
+                        minute:"2-digit",
+                    }),
+                }));
+                setMessages(formattedMessages);
+            }catch(error){
+                console.error("Chat histroy featch error:", error.response?.data || error.message);
+                setMessages([]);
+            }
+        }
 
-    socket.on("getOnlineUsers", (users) => {
-    setOnlineUsers(users);
-    });
+        fetchChatHistory();
+    }, [selectedUser, token, userId])
 
+    useEffect(() =>{
 
-    socket.on("newMessage", (incomingMsg) => {
-    setMessages((prev) => [
-        ...prev,
-        {
-        id: incomingMsg._id || Date.now(),
-        text: incomingMsg.text || incomingMsg.message,
-        sender: incomingMsg.senderId === userId ? "me" : "them",
-        timestamp: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-            }),
-        },
-        ]);
-    });
+        console.log("Socket connection hone wala  h..............1")
 
-    return () => {
-        socket.disconnect();
-        socketRef.current = null;
-    };
-}, [currentUser._id, currentUser.id]); 
     
+        console.log("socket connect ho rha ha............2")
+        const socket = connectSocket(userId);
+        console.log(`Socket Connected --> ${userId}`);
+
+        socket.on("getOnlineUsers",(users) =>{
+            setOnlineUsers(users);
+        });
+
+        return()=>{
+            socket.off("getOnlineUsers");
+        }
+        
+        
+    },[userId])
+
+    useEffect(()=>{
+
+        console.log("Socket connect ho gya ha.........3")
+
+        const socket = getSocket();
+        if(!socket || !selectedUser)return;
+        console.log("............24", socket);
+
+        socket.on("newMessage",(incomingMsg) =>{
+            console.log("............23 backend se message agya")
+            if(incomingMsg.senderId !== selectedUser._id) return;
+            console.log("Socket connect ho gya ha...........4");
+            setMessages((prev) => [
+                ...prev,
+            {
+                id: incomingMsg._id || Date.now(),
+                text: incomingMsg.text || incomingMsg.message,
+                sender: "them",
+                timestamp: new Date().toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                })
+            }
+        ])
+
+        });
+        return ()=>{
+            socket.off("newMessage");
+        };
+    },[selectedUser]);
+
     useEffect(() => {
     const fetchUsers = async () => {
         try {
-        const res = await axios.get("http://localhost:4000/auth/users", {
+        const res = await axios.get("http://localhost:3000/auth/users", {
             headers: {
             Authorization: `Bearer ${token}`,
             },
@@ -192,9 +243,13 @@ export default function ChatPage() {
             
             <form
 
-                onSubmit={(e) => {
+                onSubmit={async(e) => {
+                    console.log("..........8")
                 e.preventDefault();
-                if (!messageText.trim()) return;
+                if (!messageText.trim() || !selectedUser) return;
+                
+                console.log("..............9")
+                setMessageText("");
 
                 const newMessageObj = {
                     id: Date.now(),
@@ -202,17 +257,25 @@ export default function ChatPage() {
                     sender: "me",
                     timestamp : new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
                 };
+                console.log("............10",messageText);
                 console.log("Sending:", messageText);
                 setMessages((prev) => [...prev, newMessageObj])
-                
-                socketRef.current?.emit("send_message", {
-                    receiverId: selectedUser._id,
-                    text: messageText,
-                });
-                setMessageText("");
+                // console.log(`........11 user id" ${selectedUser._id}`);
+                try{
+                    await axios.post(
+                        `http://localhost:3000/messages/send/${selectedUser._id}`,{
+                        text: messageText},
+                        {headers:{
+                            Authorization: `Bearer ${token}`,
+                        }},
+                    )
+                }catch(err){
+                    console.error("message send faild:", err.response?.data || err.message);
+
+                }
                 }}
-                style={{ padding: "12px 16px", backgroundColor: "#202c33", display: "flex", gap: "10px" }}
-            >
+                style={{ padding: "12px 16px", backgroundColor: "#202c33", display: "flex", gap: "10px" }}            
+                >
                 <input
                 type="text"
                 placeholder="Type a message..."

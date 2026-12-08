@@ -11,7 +11,7 @@ function Login() {
     e.preventDefault();
 
     try {
-        const response = await axios.post("http://localhost:4000/auth/login", {
+        const response = await axios.post("http://localhost:3000/auth/login", {
         email,
         password,
         });
@@ -57,7 +57,8 @@ function Login() {
             onChange={(e) => setPassword(e.target.value)}
             required
         />
-        <button type="submit">Login</button>
+        <button type="submit"
+        onClick={()=> navigate("/chat")}>Login</button>
         </form>
 
         <p className="Login switch">
