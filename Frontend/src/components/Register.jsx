@@ -24,7 +24,7 @@ function Register() {
     e.preventDefault();
 
     try {
-        const response = await axios.post('http://localhost:4000/auth/register', formData);
+        const response = await axios.post('http://localhost:3000/auth/register', formData);
         console.log('User Saved:', response.data);
         alert('Registration Successful!');
         setFormData({ name: '', email: '', password: '', phone_number: '' });
@@ -35,9 +35,7 @@ function Register() {
     }
     };
 
-    if (showLogin) {
-        return <Login onRegister={() => setShowLogin(false)} />;
-    }
+    
 
     return (
     <div className="auth-page">

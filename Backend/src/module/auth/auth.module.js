@@ -29,11 +29,16 @@ const userSchema = new mongoose.Schema({
     verificationToken:{type: String,select: false},
     refreshtoken:{type: String, select:false},
     resetPasswordtoken: {type: String, select:false},
-    resetpasswordExpires: {type: Date, select: false}
+    resetpasswordExpires: {type: Date, select: false},
+    PushSubscription:{
+    type:Object,
+    default:null,
+}
     
 },{
     timestamps : true,
 })
+
 
 
 userSchema.methods.comparePassword = async function(candidatePassword){

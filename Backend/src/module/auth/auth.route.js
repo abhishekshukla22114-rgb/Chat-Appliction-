@@ -6,10 +6,6 @@ import RegisterDto from './dto/register.dto.js';
 import RefreshDto from './dto/refresh.dto.js';
 import { authenticate } from './auth.middlwere.js';
 
-// console.log("------>",authenticate);
-// console.log("DEBUG authenticate:", authenticate);
-// console.log("DEBUG controller:", controller);
-// console.log("DEBUG controller.logout:", controller?.logout);
 
 const router = Router();
 
@@ -21,6 +17,9 @@ router.post('/logout',authenticate,controller.logout)
 
 router.get("/users", authenticate, controller.takeUser);
 
-router.post('/refresh',validate(RefreshDto), controller.refreshDto);    
+router.post('/refresh', controller.refreshDto);   
+
+router.post("/save-subscription", authenticate, controller.savePushSubscription);
+router.post("/remove-subscription", authenticate, controller.removePushSubscription);
 
 export default router;

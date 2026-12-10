@@ -1,17 +1,19 @@
 
 import ApiError from '../../comman/utiles/APi-Error.js';
-import User from "../../module/auth/auth.module.js";
+import User from "./auth.module.js";
 import { verifyAccessToken } from "../../comman/utiles/jwt.js";
 
 
 export const authenticate = async (req, res, next) => {
     let token ;
+    console.log("..........12")
     if (req.headers.authorization?.startsWith('Bearer ')) {
         token = req.headers.authorization.split(' ')[1];    
     }
     if (!token) {
         return next(ApiError.unauthorized("Token not provided"));   
     }
+    console.log(token);
     const decoded = await verifyAccessToken(token);
     const user = await User.findById(decoded.id)
     if(!user){

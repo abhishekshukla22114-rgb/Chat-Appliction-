@@ -2,7 +2,7 @@ import crypto from 'crypto'
 import jwt from 'jsonwebtoken';
 import connectDB from "../../comman/config/db.js";
 import validate from "../../comman/middlewere/validation-middlewere.js";
-import APi_error from "../../comman/utiles/APi-Error.js ";
+import APi_error from "../../comman/utiles/APi-Error.js"
 import { genrateAccessToken, 
     genrateRefreshToken,
     genrateResetToken, 
@@ -28,7 +28,7 @@ const register = async({name, email, password, phone_number})=>{
         email,
         password:hashPassword,
         phone_number,
-        verificationToken: hashToken
+        verificationToken: hashedToken
     })
     // TODO: Send an email to user with token : rawToken
     
@@ -61,11 +61,11 @@ const login = async({email, password}) =>{
     await User_data.save({validateBeforeSave:false});
 
     const userObj = User_data.toObject();
-    delete userObj.password;
-    delete userObj.refreshtoken;
+    // delete userObj.password;
+    // delete userObj.refreshtoken;
     return {User_data: userObj, accessToken, refreshToken};
 }
-const Refresh = async(token)=>{
+const refresh = async(token)=>{
     if(!token){
         throw APi_error.unauthorized("Invalid token")
     }
@@ -117,4 +117,4 @@ const usersData = async(loggedInUser)=>{
     return users;
 }
 
-export {register, login, Refresh, logout, forgetPasswrod,usersData};
+export {register, login, refresh, logout, forgetPasswrod,usersData};

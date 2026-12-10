@@ -13,8 +13,8 @@ const verifyAccessToken = (Acetoken)=>{
     try{
         const decoded = jwt.verify(Acetoken, process.env.jwt_access_secret)
         return decoded;
-    } catch (error) {
-        throw new APi_error.unauthorized("Invalid access token");
+    } catch (err) {
+        throw APi_error.unauthorized("Invalid access token");
     }
 }
 
@@ -31,7 +31,7 @@ const verifyRefreshToken = (token)=>{
         return decoded;
     }
     catch(error){
-        throw new APi_error.unauthorized("Invalid refresh token")
+        throw  APi_error.unauthorized("Invalid refresh token")
     }
 }
 

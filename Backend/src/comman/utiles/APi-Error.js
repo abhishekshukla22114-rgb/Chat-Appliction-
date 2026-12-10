@@ -3,7 +3,7 @@ class APi_error extends Error{
         super(message)
         this.statusCode = statusCode;
         this.isOperational = true;
-        Error.captureStackTrace(this, this.constructer)
+        Error.captureStackTrace(this, this.constructor)
     }
 
     static badRequest(message = "Bad Request"){
@@ -14,6 +14,9 @@ class APi_error extends Error{
     }
     static conflict(message = "Conflict"){
         return new APi_error(409, message);
+    }
+    static notFound(message = "no data hear"){
+        return new APi_error(415, message)
     }
 }
 
