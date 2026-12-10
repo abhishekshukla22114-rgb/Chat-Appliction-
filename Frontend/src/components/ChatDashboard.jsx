@@ -4,6 +4,18 @@ import { useEffect, useState , useRef} from "react";
 import { useNavigate } from "react-router-dom";
 import { connectSocket, getSocket, disconnectSocket } from "../socket/socket.js";
 
+function urlBase64(base64String){
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g,"/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for(let i = 0; i < rawData.length; ++i){
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+
 export default function ChatPage() {
     const navigate = useNavigate();
     const [user, setUser] = useState([]);
@@ -14,11 +26,44 @@ export default function ChatPage() {
     const [onlineUsers, setOnlineUsers] = useState([]);
 
     const socketRef = useRef(null);
-
+    
     const token = localStorage.getItem("accessToken");
     const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
     // console.log("MY current user.....->", currentUser);
     const userId = currentUser?.User_data?._id || currentUser?.User_data?.id;
+
+    useEffect(()=>{
+        const setupPushNotification = async() =>{
+            if(!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+            if(!token || !userId) return;
+            
+            try{
+                const permission = await Notification.requestPermission();
+                if(permission !== "granted") return;
+                
+                const registration = await navigator.serviceWorker.register("/sw.js");
+                await navigator.serviceWorker.ready;
+
+                let subscription = await registration.pushManager.getSubscription();
+                if(!subscription){
+                    const publickey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+                    subscription = await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey:urlBase64(publickey),
+                    });
+                }
+                console.log("...........B");
+                await axios.post("http://localhost:3000/auth/save-subscription",{subscription},
+                    {headers:{Authorization:`Bearer ${token}`}}
+                );
+                console.log("Push subscription saved to backend");
+
+            }catch(err){
+                console.error("Push setup failed", err);
+            }
+        }
+        setupPushNotification();
+    }, [token, userId]);
 
     useEffect(()=>{
         const fetchChatHistory = async ()=>{
@@ -73,41 +118,57 @@ export default function ChatPage() {
         
     },[userId])
 
-    useEffect(()=>{
+    useEffect(() => {
+    console.log("Socket connect ho gya ha.........3");
 
-        console.log("Socket connect ho gya ha.........3")
+    const socket = getSocket();
+    if (!socket) return; 
+    console.log("............24", socket);
 
-        const socket = getSocket();
-        if(!socket || !selectedUser)return;
-        console.log("............24", socket);
+    socket.on("newMessage", (incomingMsg) => {
+        console.log("............23 backend se message agya", incomingMsg);
 
-        socket.on("newMessage",(incomingMsg) =>{
-            console.log("............23 backend se message agya")
-            if(incomingMsg.senderId !== selectedUser._id) return;
+        const isDifferentChat = !selectedUser || incomingMsg.senderId !== selectedUser._id;
+        const isTabHidden = document.hidden;
+
+        
+        if ((isDifferentChat || isTabHidden) && Notification.permission === "granted") {
+            console.log("USER me kya aa raha ha......", user);
+            const senderObj = user.find((u) => u._id === incomingMsg.senderId);
+            new Notification(senderObj?.name || "New Message", {
+                body: incomingMsg.text || incomingMsg.message,
+                icon: "/vite.svg",
+            });
+        }
+
+
+        if (selectedUser && incomingMsg.senderId === selectedUser._id) {
             console.log("Socket connect ho gya ha...........4");
             setMessages((prev) => [
                 ...prev,
-            {
-                id: incomingMsg._id || Date.now(),
-                text: incomingMsg.text || incomingMsg.message,
-                sender: "them",
-                timestamp: new Date().toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit"
-                })
-            }
-        ])
+                {
+                    id: incomingMsg._id || Date.now(),
+                    text: incomingMsg.text || incomingMsg.message,
+                    sender: "them",
+                    timestamp: new Date(incomingMsg.createdAt || Date.now()).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                    }),
+                },
+            ]);
+        }
+    });
 
-        });
-        return ()=>{
-            socket.off("newMessage");
-        };
-    },[selectedUser]);
+    return () => {
+        socket.off("newMessage");
+    };
+}, [selectedUser, user]);
 
     useEffect(() => {
     const fetchUsers = async () => {
         try {
-        const res = await axios.get("http://localhost:3000/auth/users", {
+            console.log(".........A")
+            const res = await axios.get("http://localhost:3000/auth/users", {
             headers: {
             Authorization: `Bearer ${token}`,
             },
@@ -128,10 +189,28 @@ export default function ChatPage() {
     }
     }, [token]);
 
-    const handleLogout = () => {
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("user");
-        navigate("/login");
+    const handleLogout = async() => {
+                
+        try{
+            const accessToken = localStorage.getItem("accessToken");
+            if(accessToken){
+                await axios.post(
+                    "http://localhost:3000/auth/remove-subscription",{},
+                    {
+                        headers:{Authorization:`Bearer ${accessToken}`,
+                            withCredentials:true,
+                        }
+                    }
+                )
+            };
+        }catch(err){
+            console.error("Failed to remove push subscription on logout:", err);
+
+        }finally{
+            localStorage.removeItem("accessToken");
+            localStorage.removeItem("user");
+            navigate("/login");
+        }
     };
     const handleRefresh = async()=>{
         try{

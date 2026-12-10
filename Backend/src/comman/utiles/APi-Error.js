@@ -15,6 +15,9 @@ class APi_error extends Error{
     static conflict(message = "Conflict"){
         return new APi_error(409, message);
     }
+    static notFound(message = "no data hear"){
+        return new APi_error(415, message)
+    }
 }
 
 export default APi_error;

@@ -17,6 +17,9 @@ router.post('/logout',authenticate,controller.logout)
 
 router.get("/users", authenticate, controller.takeUser);
 
-router.post('/refresh', controller.refreshDto);    
+router.post('/refresh', controller.refreshDto);   
+
+router.post("/save-subscription", authenticate, controller.savePushSubscription);
+router.post("/remove-subscription", authenticate, controller.removePushSubscription);
 
 export default router;

@@ -13,6 +13,7 @@ export const authenticate = async (req, res, next) => {
     if (!token) {
         return next(ApiError.unauthorized("Token not provided"));   
     }
+    console.log(token);
     const decoded = await verifyAccessToken(token);
     const user = await User.findById(decoded.id)
     if(!user){

@@ -58,6 +58,7 @@ function Login() {
             required
         />
         <button type="submit"
+        
         onClick={()=> navigate("/chat")}>Login</button>
         </form>
 

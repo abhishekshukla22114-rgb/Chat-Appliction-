@@ -2,7 +2,7 @@ import crypto from 'crypto'
 import jwt from 'jsonwebtoken';
 import connectDB from "../../comman/config/db.js";
 import validate from "../../comman/middlewere/validation-middlewere.js";
-import APi_error from "../../comman/utiles/APi-Error.js ";
+import APi_error from "../../comman/utiles/APi-Error.js"
 import { genrateAccessToken, 
     genrateRefreshToken,
     genrateResetToken, 

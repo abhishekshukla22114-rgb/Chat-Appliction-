@@ -2,27 +2,45 @@
   font-family: Inter, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #0f172a;
-  background: #f8fafc;
+  color: #e8eaf2;
+  background: #080a12;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  --page: #080a12;
+  --surface: #111522;
+  --surface-raised: #171c2b;
+  --surface-hover: #20273a;
+  --border: rgba(167, 177, 210, 0.13);
+  --text: #e8eaf2;
+  --muted: #929ab2;
+  --accent: #9b8cff;
+  --accent-bright: #7665ff;
+  --teal: #69e0c3;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html, body, #root {
-  margin: 0;
+html,
+body,
+#root {
+  width: 100%;
   min-height: 100%;
   min-height: 100vh;
+  margin: 0;
 }
 
 body {
-  margin: 0;
   min-width: 320px;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(84, 66, 171, 0.16), transparent 38rem),
+    radial-gradient(ellipse at 90% 100%, rgba(24, 129, 123, 0.1), transparent 36rem),
+    var(--page);
+  color: var(--text);
 }
 
 button,
@@ -30,6 +48,33 @@ input {
   font: inherit;
 }
 
-h1, h2, p {
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+p {
   margin: 0;
+}
+
+::selection {
+  color: #fff;
+  background: rgba(118, 101, 255, 0.55);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: rgba(146, 154, 178, 0.32);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(146, 154, 178, 0.55);
 }
