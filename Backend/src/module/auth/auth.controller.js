@@ -4,7 +4,7 @@ import User from "../auth/auth.module.js"
 
 export const registerDto = async(req, res)=>{
     const user = await authService.register(req.body);
-    ApiResponse.create(res, "Registration sucess", user)
+    ApiResponse.created(res, "Registration sucess", user)
 }
 export const loginDto = async(req, res)=>{
     const {User_data, accessToken, refreshToken} = await authService.login(req.body);
