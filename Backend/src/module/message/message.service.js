@@ -1,6 +1,6 @@
 import { Message } from "./message.model.js";
 import { getReciverSocketID, io } from "../../../socket.io.js";
-import APi_error from "../../comman/utiles/Api-Error.js";
+import APi_error from "../../comman/utiles/APi_Error.js";
 import webpush from "../../comman/config/webpush.js";
 import User from "../auth/auth.module.js"; 
 

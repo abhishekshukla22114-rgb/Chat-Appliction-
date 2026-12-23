@@ -1,8 +1,12 @@
 import "dotenv/config";
+import http from "http";
 import connectDB from "./src/comman/config/db.js";
-import { server } from "./socket.io.js";
+import app from "./src/app.js";
+import { initSocket } from "./socket.io.js";
 
 const PORT = process.env.PORT || 4000;
+const server = http.createServer(app);
+initSocket(server);
 
 const start = async () => {
     await connectDB();
