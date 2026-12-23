@@ -16,7 +16,10 @@ class APi_error extends Error{
         return new APi_error(409, message);
     }
     static notFound(message = "no data hear"){
-        return new APi_error(415, message)
+        return new APi_error(404, message)
+    }
+    static forbidden(message = "Forbidden"){
+        return new APi_error(403, message)
     }
 }
 

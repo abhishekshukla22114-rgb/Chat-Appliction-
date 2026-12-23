@@ -1,4 +1,4 @@
-import Api_error from '../../comman/utiles/APi_error.js';
+import Api_error from '../../comman/utiles/APi_Error.js';
 import User from "./auth.module.js";
 import { verifyAccessToken } from "../../comman/utiles/jwt.js";
 

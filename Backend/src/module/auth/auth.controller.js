@@ -1,5 +1,5 @@
 import * as authService from "./auth.service.js"
-import ApiResponse from "../../comman/utiles/Api-response.js"
+import ApiResponse from "../../comman/utiles/Api_response.js"
 import User from "../auth/auth.module.js"
 
 export const registerDto = async(req, res)=>{
