@@ -1,5 +1,4 @@
-
-import Api_Error from '../../comman/utiles/APi_Error.js';
+import Api_error from '../../comman/utiles/APi_error.js';
 import User from "./auth.module.js";
 import { verifyAccessToken } from "../../comman/utiles/jwt.js";
 
@@ -11,13 +10,13 @@ export const authenticate = async (req, res, next) => {
         token = req.headers.authorization.split(' ')[1];    
     }
     if (!token) {
-        return next(ApiError.unauthorized("Token not provided"));   
+        return next(Api_error.unauthorized("Token not provided"));   
     }
     console.log(token);
     const decoded = await verifyAccessToken(token);
     const user = await User.findById(decoded.id)
     if(!user){
-        return next(ApiError.unauthorized("User not found"));
+        return next(Api_error.unauthorized("User not found"));
     }
     req.user = {
         id: user._id,
@@ -30,7 +29,7 @@ export const authenticate = async (req, res, next) => {
 export const authorize = (roles) => {
     return (req, res, next) => {
         if (!roles.includes(req.user.role)) {
-            return next(ApiError.forbidden("Insufficient permissions"));
+            return next(Api_error.forbidden("Insufficient permissions"));
         }
         next();
     };
