@@ -1,5 +1,5 @@
 
-import ApiError from '../../comman/utiles/APi-Error.js';
+import Api_Error from '../../comman/utiles/APi_Error.js';
 import User from "./auth.module.js";
 import { verifyAccessToken } from "../../comman/utiles/jwt.js";
 

@@ -1,4 +1,4 @@
-class APi_error extends Error{
+class APi_Error extends Error{
     constructor(statusCode, message){
         super(message)
         this.statusCode = statusCode;
@@ -20,4 +20,4 @@ class APi_error extends Error{
     }
 }
 
-export default APi_error;
+export default APi_Error;
