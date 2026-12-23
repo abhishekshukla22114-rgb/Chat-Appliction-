@@ -11,7 +11,7 @@ function Login() {
     e.preventDefault();
 
     try {
-        const response = await axios.post("http://localhost:3000/auth/login", {
+        const response = await axios.post("http://10.126.6.31:3000/auth/login", {
         email,
         password,
         });

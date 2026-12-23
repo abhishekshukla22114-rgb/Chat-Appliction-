@@ -53,7 +53,7 @@ export default function ChatPage() {
                     });
                 }
                 console.log("...........B");
-                await axios.post("http://localhost:3000/auth/save-subscription",{subscription},
+                await axios.post("http://10.126.6.31:3000/auth/save-subscription",{subscription},
                     {headers:{Authorization:`Bearer ${token}`}}
                 );
                 console.log("Push subscription saved to backend");
@@ -70,7 +70,7 @@ export default function ChatPage() {
             if(!selectedUser || !token) return;
             console.log(".........step 1")
             try{
-                const res = await axios.get(`http://localhost:3000/messages/reload/${selectedUser._id}`,
+                const res = await axios.get(`http://10.126.6.31:3000/messages/reload/${selectedUser._id}`,
                     {
                         headers:{
                             Authorization:`Bearer ${token}`
@@ -133,7 +133,6 @@ export default function ChatPage() {
 
         
         if ((isDifferentChat || isTabHidden) && Notification.permission === "granted") {
-            console.log("USER me kya aa raha ha......", user);
             const senderObj = user.find((u) => u._id === incomingMsg.senderId);
             new Notification(senderObj?.name || "New Message", {
                 body: incomingMsg.text || incomingMsg.message,
@@ -168,7 +167,7 @@ export default function ChatPage() {
     const fetchUsers = async () => {
         try {
             console.log(".........A")
-            const res = await axios.get("http://localhost:3000/auth/users", {
+            const res = await axios.get("http://10.126.6.31:3000/auth/users", {
             headers: {
             Authorization: `Bearer ${token}`,
             },
@@ -195,7 +194,7 @@ export default function ChatPage() {
             const accessToken = localStorage.getItem("accessToken");
             if(accessToken){
                 await axios.post(
-                    "http://localhost:3000/auth/remove-subscription",{},
+                    "http://10.126.6.31:3000/auth/remove-subscription",{},
                     {
                         headers:{Authorization:`Bearer ${accessToken}`,
                             withCredentials:true,
@@ -214,7 +213,7 @@ export default function ChatPage() {
     };
     const handleRefresh = async()=>{
         try{
-            const featchForRefersh =  await axios.post("http://localhost:4000/auth/refresh", {
+            const featchForRefersh =  await axios.post("http://10.126.6.31:3000/auth/refresh", {
                 headers:{
                     withCredentials: true,
                 },
@@ -342,7 +341,7 @@ export default function ChatPage() {
                 // console.log(`........11 user id" ${selectedUser._id}`);
                 try{
                     await axios.post(
-                        `http://localhost:3000/messages/send/${selectedUser._id}`,{
+                        `http://10.126.6.31:3000/messages/send/${selectedUser._id}`,{
                         text: messageText},
                         {headers:{
                             Authorization: `Bearer ${token}`,
